@@ -3,19 +3,28 @@
 # =========================================================================
 
 # The fallback despawn time if an item doesn't match any custom categories.
-# Format: Use 's' for seconds, 'm' for minutes. (e.g., 45s, 3m)
+# Format: number + unit — 's' seconds, 'm' minutes, 'h' hours, 't' raw ticks (default if omitted).
+# Use "never" (or "none"/"unlimited"/"-1") to make items never despawn.
+# Examples: 45s, 3m, 2h, never
 default-despawn-time: "1m"
 
 # Toggles whether items dropped by a player dying should follow a separate rule.
 honor-player-death-drops: true
 death-drop-despawn-time: "5m"
 
-# Global World Blacklist
+# If true, items with a custom name (renamed on an anvil, or by another plugin)
+# are left on vanilla despawn behavior instead of being overridden.
+ignore-custom-named-items: false
+
+# Sends operators a one-time reminder of the active default despawn time, 3 seconds after they join.
+notify-ops-on-join: true
+
+# Global World Blacklist — items in these worlds are left untouched.
 blacklisted-worlds:
   - "creative_world"
   - "test_sandbox"
 
-# Granular item categorization. Items check from top to bottom.
+# Granular item categorization. The first rule (top to bottom) that lists a material wins.
 custom-rules:
   trash-items:
     time: "15s"

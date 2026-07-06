@@ -4,6 +4,7 @@ import com.customdespawn.commands.CustomDespawnCommand;
 import com.customdespawn.config.CustomDespawnConfig;
 import com.customdespawn.listeners.ItemSpawnListener;
 import com.customdespawn.listeners.PlayerJoinListener;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class CustomDespawnPlugin extends JavaPlugin {
@@ -19,11 +20,16 @@ public final class CustomDespawnPlugin extends JavaPlugin {
         pluginConfig = new CustomDespawnConfig(this);
 
         getServer().getPluginManager().registerEvents(new ItemSpawnListener(this, pluginConfig), this);
-        getServer().getPluginManager().registerEvents(new PlayerJoinListener(pluginConfig), this);
+        getServer().getPluginManager().registerEvents(new PlayerJoinListener(this, pluginConfig), this);
 
         CustomDespawnCommand executor = new CustomDespawnCommand(this);
-        getCommand("customdespawn").setExecutor(executor);
-        getCommand("customdespawn").setTabCompleter(executor);
+        PluginCommand command = getCommand("customdespawn");
+        if (command != null) {
+            command.setExecutor(executor);
+            command.setTabCompleter(executor);
+        } else {
+            getLogger().severe("Failed to register the 'customdespawn' command. Is plugin.yml corrupted?");
+        }
 
         getLogger().info("CustomDespawn has been enabled!");
     }

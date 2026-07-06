@@ -2,6 +2,7 @@ package com.customdespawn.listeners;
 
 import com.customdespawn.CustomDespawnPlugin;
 import com.customdespawn.config.CustomDespawnConfig;
+import com.customdespawn.util.TimeParser;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Item;
@@ -15,15 +16,16 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class ItemSpawnListener implements Listener {
-
-    private static final int VANILLA_DESPAWN_AGE = 6000;
 
     private final CustomDespawnPlugin plugin;
     private final CustomDespawnConfig config;
     private final NamespacedKey isPlayerDeathDropKey;
+
+    // Set while manually re-dropping a dead player's items so onItemSpawn defers to the death-drop rule
+    // instead of racing it with the default/custom rule during the synchronous dropItemNaturally() call.
+    private boolean processingDeathDrops = false;
 
     public ItemSpawnListener(CustomDespawnPlugin plugin, CustomDespawnConfig config) {
         this.plugin = plugin;
@@ -40,27 +42,35 @@ public class ItemSpawnListener implements Listener {
         List<ItemStack> drops = new ArrayList<>(event.getDrops());
         event.getDrops().clear();
 
-        for (ItemStack itemStack : drops) {
-            if (itemStack == null || itemStack.getType() == Material.AIR) {
-                continue;
-            }
+        processingDeathDrops = true;
+        try {
+            for (ItemStack itemStack : drops) {
+                if (itemStack == null || itemStack.getType() == Material.AIR) {
+                    continue;
+                }
 
-            Item itemEntity = event.getEntity().getWorld().dropItemNaturally(
-                    event.getEntity().getLocation(), itemStack
-            );
-            if (itemEntity != null) {
-                itemEntity.getPersistentDataContainer().set(
-                        isPlayerDeathDropKey, PersistentDataType.BOOLEAN, true
+                Item itemEntity = event.getEntity().getWorld().dropItemNaturally(
+                        event.getEntity().getLocation(), itemStack
                 );
-                itemEntity.setTicksLived(VANILLA_DESPAWN_AGE - (int) config.getDeathDropDespawnTimeTicks());
+                if (itemEntity != null) {
+                    itemEntity.getPersistentDataContainer().set(
+                            isPlayerDeathDropKey, PersistentDataType.BOOLEAN, true
+                    );
+                    applyDespawnTime(itemEntity, config.getDeathDropDespawnTimeTicks());
+                }
             }
+        } finally {
+            processingDeathDrops = false;
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onItemSpawn(ItemSpawnEvent event) {
+        if (processingDeathDrops) {
+            return;
+        }
+
         Item item = event.getEntity();
-        Material itemType = item.getItemStack().getType();
         String worldName = item.getWorld().getName();
 
         if (config.isWorldBlacklisted(worldName)) {
@@ -71,17 +81,33 @@ public class ItemSpawnListener implements Listener {
             return;
         }
 
-        long despawnTimeTicks = resolveDespawnTimeTicks(itemType);
-        item.setTicksLived(VANILLA_DESPAWN_AGE - (int) despawnTimeTicks);
+        ItemStack stack = item.getItemStack();
+        if (config.isIgnoreCustomNamedItems() && stack.hasItemMeta() && stack.getItemMeta().hasDisplayName()) {
+            return;
+        }
+
+        applyDespawnTime(item, config.resolveDespawnTimeTicks(stack.getType()));
     }
 
-    private long resolveDespawnTimeTicks(Material itemType) {
-        for (Map.Entry<String, CustomDespawnConfig.CustomRule> entry : config.getCustomRules().entrySet()) {
-            CustomDespawnConfig.CustomRule rule = entry.getValue();
-            if (rule.getMaterials().contains(itemType)) {
-                return rule.getTimeTicks();
-            }
+    /**
+     * Paper's public API has no way to directly set a despawn rate, and the vanilla age-shifting
+     * trick (pre-seeding ticksLived) breaks for any duration longer than the server's configured
+     * despawn age (or when that age has been customized away from the 6000-tick default). Instead,
+     * age-based despawn is disabled entirely and removal is scheduled ourselves, which is accurate
+     * for any duration and independent of server-specific despawn-rate settings.
+     */
+    private void applyDespawnTime(Item item, long ticks) {
+        item.setUnlimitedLifetime(true);
+
+        if (TimeParser.isUnlimited(ticks)) {
+            return;
         }
-        return config.getDefaultDespawnTimeTicks();
+
+        long delay = Math.max(1, Math.min(ticks, Integer.MAX_VALUE));
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (item.isValid()) {
+                item.remove();
+            }
+        }, delay);
     }
 }
