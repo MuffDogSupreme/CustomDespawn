@@ -1,7 +1,7 @@
-package com.customdespawn.config;
+package xyz.muffdev.customdespawntimer.config;
 
-import com.customdespawn.CustomDespawnPlugin;
-import com.customdespawn.util.TimeParser;
+import xyz.muffdev.customdespawntimer.CustomDespawnPlugin;
+import xyz.muffdev.customdespawntimer.util.TimeParser;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;

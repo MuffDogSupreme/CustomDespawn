@@ -1,4 +1,4 @@
-package com.customdespawn.util;
+package xyz.muffdev.customdespawntimer.util;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

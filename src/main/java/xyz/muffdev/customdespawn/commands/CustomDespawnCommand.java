@@ -1,7 +1,7 @@
-package com.customdespawn.commands;
+package xyz.muffdev.customdespawntimer.commands;
 
-import com.customdespawn.CustomDespawnPlugin;
-import com.customdespawn.config.CustomDespawnConfig;
+import xyz.muffdev.customdespawntimer.CustomDespawnPlugin;
+import xyz.muffdev.customdespawntimer.config.CustomDespawnConfig;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;

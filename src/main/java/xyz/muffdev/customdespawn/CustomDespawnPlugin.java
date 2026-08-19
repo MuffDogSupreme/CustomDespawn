@@ -1,9 +1,9 @@
-package com.customdespawn;
+package xyz.muffdev.customdespawntimer;
 
-import com.customdespawn.commands.CustomDespawnCommand;
-import com.customdespawn.config.CustomDespawnConfig;
-import com.customdespawn.listeners.ItemSpawnListener;
-import com.customdespawn.listeners.PlayerJoinListener;
+import xyz.muffdev.customdespawntimer.commands.CustomDespawnCommand;
+import xyz.muffdev.customdespawntimer.config.CustomDespawnConfig;
+import xyz.muffdev.customdespawntimer.listeners.ItemSpawnListener;
+import xyz.muffdev.customdespawntimer.listeners.PlayerJoinListener;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 

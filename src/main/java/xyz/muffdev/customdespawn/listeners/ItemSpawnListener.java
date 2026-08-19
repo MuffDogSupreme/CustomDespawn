@@ -1,8 +1,8 @@
-package com.customdespawn.listeners;
+package xyz.muffdev.customdespawntimer.listeners;
 
-import com.customdespawn.CustomDespawnPlugin;
-import com.customdespawn.config.CustomDespawnConfig;
-import com.customdespawn.util.TimeParser;
+import xyz.muffdev.customdespawntimer.CustomDespawnPlugin;
+import xyz.muffdev.customdespawntimer.config.CustomDespawnConfig;
+import xyz.muffdev.customdespawntimer.util.TimeParser;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Item;
